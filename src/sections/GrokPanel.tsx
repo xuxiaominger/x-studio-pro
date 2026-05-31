@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { GrokMessage } from "@/types";
+import PomodoroTimer from "@/components/PomodoroTimer";
 
 export default function GrokPanel() {
   const [messages, setMessages] = useState<GrokMessage[]>([
@@ -46,6 +47,7 @@ export default function GrokPanel() {
           <button className="x-studio-icon-btn" title="审阅文稿" onClick={() => setInput("审阅当前文稿")}>📋</button>
         </div>
       </div>
+      <PomodoroTimer />
       <div className="x-studio-chat-messages">
         {messages.map((m, i) => (
           <div key={i} className={`x-studio-message ${m.role}`}>

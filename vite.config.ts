@@ -14,7 +14,7 @@ export default defineConfig({
         name: "X Studio Pro",
         version: "1.0.0",
         description: "Professional AI-enhanced writing layer for X Articles",
-        permissions: ["storage", "activeTab", "scripting"],
+        permissions: ["storage", "activeTab", "scripting", "notifications"],
         host_permissions: ["https://x.com/*", "https://twitter.com/*"],
         icons: {
           "16": "icons/icon16.png",
@@ -23,6 +23,10 @@ export default defineConfig({
         },
         action: {
           default_title: "X Studio Pro",
+        },
+        options_ui: {
+          page: "src/options/index.html",
+          open_in_tab: true,
         },
         content_scripts: [
           {

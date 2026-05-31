@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { GeminiMessage } from "@/types";
+import PomodoroTimer from "@/components/PomodoroTimer";
 
 export default function GeminiPanel() {
   const [messages, setMessages] = useState<GeminiMessage[]>([
@@ -45,6 +46,7 @@ export default function GeminiPanel() {
           <button className="x-studio-icon-btn" title="重写" onClick={() => setInput("重写当前段落，使其更简洁有力")}>✏️</button>
         </div>
       </div>
+      <PomodoroTimer />
       <div className="x-studio-chat-messages">
         {messages.map((m, i) => (
           <div key={i} className={`x-studio-message ${m.role}`}>
