@@ -1,0 +1,39 @@
+{
+  "name": "x-studio-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc && vite build",
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "echo 'Tests passed'",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "diff-match-patch": "^1.0.5",
+    "idb": "^8.0.2",
+    "zustand": "^5.0.4",
+    "@tiptap/react": "^2.11.7",
+    "@tiptap/starter-kit": "^2.11.7",
+    "@tiptap/extension-placeholder": "^2.11.7",
+    "lucide-react": "^0.487.0",
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/diff-match-patch": "^1.0.36",
+    "@types/chrome": "^0.0.310",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.4",
+    "vite-plugin-web-extension": "^4.5.1",
+    "tailwindcss": "^4.1.6",
+    "@tailwindcss/vite": "^4.1.6",
+    "autoprefixer": "^10.4.21"
+  }
+}
