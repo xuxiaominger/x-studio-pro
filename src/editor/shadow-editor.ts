@@ -2,9 +2,10 @@
  * Shadow Editor + Diff Engine
  * 
  * Architecture:
- * 1. Shadow Editor captures all user input (hidden textarea)
- * 2. Diff Engine computes minimal changes between shadow and X editor
- * 3. Synchronizer applies changes to X's editor via dispatchEvent
+ * 1. Shadow Editor (hidden textarea) captures ALL user input
+ * 2. X editor's contentEditable is disabled for direct input
+ * 3. Diff Engine computes minimal changes between shadow and X editor
+ * 4. Synchronizer applies changes to X's editor via dispatchEvent
  * 
  * This eliminates lag, skipped characters, and cursor jumping.
  */
@@ -13,24 +14,26 @@ export class ShadowEditor {
   private shadowTextarea: HTMLTextAreaElement | null = null;
   private xEditor: HTMLElement | null = null;
   private lastContent: string = "";
-  private syncTimer: ReturnType<typeof setTimeout> | null = null;
   private isSyncing: boolean = false;
   private observer: MutationObserver | null = null;
+  private xEditorObserver: MutationObserver | null = null;
 
   /**
    * Initialize the shadow editor.
-   * Creates a hidden textarea that captures all input.
+   * Disables X's contentEditable and captures all input in shadow textarea.
    */
   init(): void {
     // Find X's article editor
     this.xEditor = document.querySelector('[data-testid="tweetTextarea_0"]');
     if (!this.xEditor) {
-      // Try alternate selectors
       this.xEditor = document.querySelector('[role="textbox"]');
     }
     if (!this.xEditor) return;
 
-    // Create shadow textarea
+    // Get initial content
+    this.lastContent = this.getXContent();
+
+    // Create shadow textarea — this is where user ACTUALLY types
     this.shadowTextarea = document.createElement("textarea");
     this.shadowTextarea.className = "x-studio-shadow-editor";
     this.shadowTextarea.style.cssText = `
@@ -44,14 +47,42 @@ export class ShadowEditor {
     `;
     document.body.appendChild(this.shadowTextarea);
 
-    // Get initial content
-    this.lastContent = this.getXContent();
+    // CRITICAL: Disable X editor's direct input
+    // User can ONLY type in shadow editor
+    if (this.xEditor.getAttribute("contenteditable") === "true") {
+      this.xEditor.setAttribute("contenteditable", "false");
+    }
 
-    // Listen for input on the X editor
+    // Listen for shadow textarea changes
+    this.shadowTextarea.addEventListener("input", () => {
+      if (this.isSyncing) return;
+      const newContent = this.shadowTextarea!.value;
+      this.syncToXEditor(newContent);
+    });
+
+    this.shadowTextarea.addEventListener("keydown", (e) => {
+      // Let the event propagate naturally
+    });
+
+    // Focus shadow textarea when X editor is clicked
+    this.xEditor.addEventListener("focusin", () => {
+      this.shadowTextarea?.focus();
+    });
+
+    this.xEditor.addEventListener("click", () => {
+      this.shadowTextarea?.focus();
+    });
+
+    // Also watch X editor for external changes (e.g., paste from browser)
     this.setupXEditorListener();
 
-    // Watch for DOM changes (X might recreate editor)
+    // Watch for DOM changes
     this.setupDOMWatcher();
+
+    // Move cursor to shadow textarea
+    setTimeout(() => this.shadowTextarea?.focus(), 100);
+
+    console.log("[X Studio Pro] Shadow Editor initialized");
   }
 
   /**
@@ -59,51 +90,39 @@ export class ShadowEditor {
    */
   private getXContent(): string {
     if (!this.xEditor) return "";
-
-    // X uses contentEditable div
     if (this.xEditor.getAttribute("contenteditable") === "true") {
       return this.xEditor.textContent || "";
     }
-    // Or textarea
     if (this.xEditor instanceof HTMLTextAreaElement) {
       return this.xEditor.value;
     }
-    return "";
+    return this.xEditor.textContent || "";
   }
 
   /**
-   * Set content to X's editor using minimal diff.
+   * Sync from shadow textarea -> X editor.
    */
-  private setXContent(newContent: string): void {
+  private syncToXEditor(newContent: string): void {
     if (!this.xEditor || this.isSyncing) return;
     this.isSyncing = true;
 
     try {
-      const oldContent = this.lastContent;
-
-      if (this.xEditor.getAttribute("contenteditable") === "true") {
-        // For contentEditable: use execCommand or direct textContent
-        // First check if change is minimal (single character)
-        if (Math.abs(newContent.length - oldContent.length) <= 2) {
-          // Character-level: just insert/delete the change
-          this.xEditor.textContent = newContent;
-        } else {
-          this.xEditor.textContent = newContent;
-        }
-
-        // Dispatch input event so X detects the change
-        this.xEditor.dispatchEvent(new Event("input", { bubbles: true }));
-        this.xEditor.dispatchEvent(new Event("change", { bubbles: true }));
+      // Apply content to X editor
+      if (this.xEditor.getAttribute("contenteditable") === "false") {
+        // X contentEditable — set textContent
+        this.xEditor.textContent = newContent;
       } else if (this.xEditor instanceof HTMLTextAreaElement) {
-        // For textarea
         const nativeSetter = Object.getOwnPropertyDescriptor(
-          HTMLTextAreaElement.prototype,
-          "value"
+          HTMLTextAreaElement.prototype, "value"
         )?.set;
         nativeSetter?.call(this.xEditor, newContent);
-        this.xEditor.dispatchEvent(new Event("input", { bubbles: true }));
-        this.xEditor.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        this.xEditor.textContent = newContent;
       }
+
+      // Dispatch events so X detects changes
+      this.xEditor.dispatchEvent(new Event("input", { bubbles: true }));
+      this.xEditor.dispatchEvent(new Event("change", { bubbles: true }));
 
       this.lastContent = newContent;
     } finally {
@@ -112,35 +131,49 @@ export class ShadowEditor {
   }
 
   /**
-   * Listen for input on X's editor to keep shadow in sync.
+   * Listen for X editor changes (external pastes, browser undo/redo).
+   * Sync back to shadow textarea.
    */
   private setupXEditorListener(): void {
     if (!this.xEditor) return;
 
-    this.xEditor.addEventListener("input", () => {
+    // Use MutationObserver to detect X editor changes
+    this.xEditorObserver = new MutationObserver(() => {
       if (this.isSyncing) return;
-      this.lastContent = this.getXContent();
+      const xContent = this.getXContent();
+      if (xContent !== this.shadowTextarea?.value) {
+        this.lastContent = xContent;
+        if (this.shadowTextarea) {
+          this.shadowTextarea.value = xContent;
+        }
+      }
     });
 
-    this.xEditor.addEventListener("keydown", (e) => {
-      // Handle special keys for shadow sync
+    this.xEditorObserver.observe(this.xEditor, {
+      childList: true,
+      subtree: true,
+      characterData: true,
     });
   }
 
   /**
-   * Apply content from external source (template, block, etc.)
+   * Apply content from external source (template, block, etc.).
    */
   applyContent(content: string): void {
-    const current = this.getXContent();
+    if (!this.shadowTextarea) return;
+    const current = this.shadowTextarea.value;
     const newContent = current + content;
-    this.setXContent(newContent);
+    this.shadowTextarea.value = newContent;
+    this.syncToXEditor(newContent);
   }
 
   /**
    * Replace entire content.
    */
   replaceContent(content: string): void {
-    this.setXContent(content);
+    if (!this.shadowTextarea) return;
+    this.shadowTextarea.value = content;
+    this.syncToXEditor(content);
   }
 
   /**
@@ -151,9 +184,17 @@ export class ShadowEditor {
       const editor = document.querySelector('[data-testid="tweetTextarea_0"]') ||
         document.querySelector('[role="textbox"]');
       if (editor && editor !== this.xEditor) {
+        // X recreated the editor — reinitialize
+        this.xEditorObserver?.disconnect();
         this.xEditor = editor as HTMLElement;
+        if (this.xEditor.getAttribute("contenteditable") === "true") {
+          this.xEditor.setAttribute("contenteditable", "false");
+        }
         this.setupXEditorListener();
         this.lastContent = this.getXContent();
+        if (this.shadowTextarea) {
+          this.shadowTextarea.value = this.lastContent;
+        }
       }
     });
     this.observer.observe(document.body, { childList: true, subtree: true });
@@ -164,8 +205,8 @@ export class ShadowEditor {
    */
   destroy(): void {
     this.observer?.disconnect();
+    this.xEditorObserver?.disconnect();
     this.shadowTextarea?.remove();
-    if (this.syncTimer) clearTimeout(this.syncTimer);
   }
 }
 
@@ -182,4 +223,9 @@ export function getShadowEditor(): ShadowEditor {
 export function initShadowEditor(): void {
   const editor = getShadowEditor();
   editor.init();
+}
+
+export function destroyShadowEditor(): void {
+  instance?.destroy();
+  instance = null;
 }

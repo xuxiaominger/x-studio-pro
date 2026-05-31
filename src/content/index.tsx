@@ -4,8 +4,12 @@ import App from "../App";
 import { initShadowEditor } from "../editor/shadow-editor";
 
 const inject = () => {
-  // Check if already injected
-  if (document.getElementById("x-studio-pro-root")) return;
+  // Check if already injected — if so, clean up first
+  const existingRoot = document.getElementById("x-studio-pro-root");
+  if (existingRoot) {
+    // Already injected on this page, skip
+    return;
+  }
 
   const isX =
     window.location.hostname === "x.com" ||

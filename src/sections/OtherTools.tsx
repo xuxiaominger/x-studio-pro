@@ -100,7 +100,7 @@ export default function OtherTools() {
           style={{
             flex: 1, padding: "4px 6px", fontSize: 9, borderRadius: 4,
             background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-            cursor: "pointer", color: "var(--x-studio-text-dim)",
+            cursor: "pointer", color: "#6b7280",
           }}
           onClick={() => handleLongImage("小红书")}
         >
@@ -110,7 +110,7 @@ export default function OtherTools() {
           style={{
             flex: 1, padding: "4px 6px", fontSize: 9, borderRadius: 4,
             background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-            cursor: "pointer", color: "var(--x-studio-text-dim)",
+            cursor: "pointer", color: "#6b7280",
           }}
           onClick={() => handleLongImage("微信")}
         >
@@ -120,7 +120,7 @@ export default function OtherTools() {
 
       {/* Score Result */}
       {scoring && (
-        <div style={{ textAlign: "center", padding: "8px", fontSize: 11, color: "var(--x-studio-text-dim)" }}>
+        <div style={{ textAlign: "center", padding: "8px", fontSize: 11, color: "#6b7280" }}>
           正在评分...
         </div>
       )}
@@ -144,11 +144,11 @@ export default function OtherTools() {
                 >
                   {s.value}
                 </div>
-                <div style={{ fontSize: 8, color: "var(--x-studio-text-dim)", marginTop: 2 }}>{s.label}</div>
+                <div style={{ fontSize: 8, color: "#6b7280", marginTop: 2 }}>{s.label}</div>
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 9, color: "var(--x-studio-text-dim)" }}>
+          <div style={{ fontSize: 9, color: "#6b7280" }}>
             {scoreResult.suggestions.map((s, i) => (
               <div key={i} style={{ padding: "2px 0" }}>• {s}</div>
             ))}

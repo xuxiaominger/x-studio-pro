@@ -60,14 +60,12 @@ async function callGrok(apiKey: string, prompt: string) {
 }
 
 async function callGemini(apiKey: string, prompt: string) {
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-    {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+  const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    }
-  );
+  });
   const data = await res.json();
   return { text: data.candidates?.[0]?.content?.parts?.[0]?.text || "" };
 }
