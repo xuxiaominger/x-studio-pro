@@ -9,7 +9,7 @@ export default function Logo({ onClose }: { onClose: () => void }) {
         <span>X Studio Pro</span>
       </div>
       <div className="x-studio-header-actions">
-        <button className="x-studio-icon-btn" title="Settings" onClick={() => chrome.runtime.openOptionsPage?.()}>
+        <button className="x-studio-icon-btn" title="Settings" onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL("src/options/index.html") })}>
           ⚙
         </button>
         <button className="x-studio-icon-btn" title="Close" onClick={onClose}>

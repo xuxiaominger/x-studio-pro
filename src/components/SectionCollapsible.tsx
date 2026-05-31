@@ -13,7 +13,7 @@ export default function SectionCollapsible({ title, defaultOpen = false, childre
     <div className="x-studio-section">
       <div className="x-studio-section-header" onClick={() => setOpen(!open)}>
         <span>{title}</span>
-        <span style={{ fontSize: 10, color: "var(--x-studio-text-dim)", transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none" }}>
+        <span style={{ fontSize: 10, color: "#6b7280", transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none" }}>
           ▼
         </span>
       </div>

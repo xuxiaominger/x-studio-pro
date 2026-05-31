@@ -112,12 +112,20 @@ const checkAndInject = () => {
     }
 };
 checkAndInject();
-// Watch for SPA route changes
+// Watch for SPA route changes — clean up and re-inject on navigation
 let lastUrl = location.href;
+let spaTimer = null;
 new MutationObserver(() => {
     const url = location.href;
     if (url !== lastUrl) {
         lastUrl = url;
-        setTimeout(checkAndInject, 800);
+        // Properly clean up existing instance before re-injecting
+        const existingRoot = document.getElementById("x-studio-pro-root");
+        if (existingRoot) {
+            document.body.removeChild(existingRoot);
+        }
+        if (spaTimer)
+            clearTimeout(spaTimer);
+        spaTimer = setTimeout(checkAndInject, 800);
     }
 }).observe(document, { subtree: true, childList: true });

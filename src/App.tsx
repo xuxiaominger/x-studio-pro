@@ -7,6 +7,7 @@ import StructureBlocks from "@/sections/StructureBlocks";
 import SVGEffects from "@/sections/SVGEffects";
 import ArticleBackgrounds from "@/sections/ArticleBackgrounds";
 import OtherTools from "@/sections/OtherTools";
+import ArticleAnalysis from "@/sections/ArticleAnalysis";
 import GrokPanel from "@/sections/GrokPanel";
 import GeminiPanel from "@/sections/GeminiPanel";
 
@@ -28,6 +29,10 @@ export default function App() {
 
         <SectionCollapsible title="🧱 结构块" defaultOpen>
           <StructureBlocks />
+        </SectionCollapsible>
+
+        <SectionCollapsible title="📊 文章分析" defaultOpen>
+          <ArticleAnalysis />
         </SectionCollapsible>
 
         <SectionCollapsible title="✨ SVG 效果">

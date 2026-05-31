@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: () => ({
         manifest_version: 3,
         name: "X Studio Pro",
-        version: "1.0.0",
+        version: "1.1.0",
         description: "Professional AI-enhanced writing layer for X Articles",
         permissions: ["storage", "activeTab", "scripting", "notifications"],
         host_permissions: ["https://x.com/*", "https://twitter.com/*"],
